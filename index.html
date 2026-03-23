@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热带季风气候城市绿地常用植物</title>
+    <!-- 引入 Font Awesome 用于图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c5f2d; /* 深绿色 */
+            --secondary-color: #97bc62; /* 浅绿色 */
+            --accent-color: #f4a261; /* 强调色 */
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 15px rgba(0, 0, 0, 0.15);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem;
+        }
+
+        /* 加载状态 */
+        #loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        #error-msg {
+            text-align: center;
+            padding: 2rem;
+            color: #dc3545;
+            display: none;
+            background: #ffe6e6;
+            border-radius: var(--radius);
+            margin: 1rem;
+        }
+
+        /* 网格布局 */
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* 卡片样式 */
+        .plant-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .plant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-image-container {
+            width: 100%;
+            height: 200px;
+            background-color: #eee;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .plant-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .no-image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e9ecef;
+            color: #adb5bd;
+            font-size: 3rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plant-name {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .plant-scientific-name {
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .btn-detail {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-detail:hover {
+            background-color: #1e4220;
+        }
+
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+            position: relative;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-title h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .modal-title span {
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #dc3545;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-image-container {
+            width: 100%;
+            max-height: 400px;
+            margin-bottom: 2rem;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #eee;
+            display: none; /* 默认隐藏，有图时显示 */
+        }
+
+        .detail-image {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .info-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 1.1rem;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 0.75rem;
+        }
+
+        .info-value {
+            color: var(--text-main);
+            text-align: justify;
+            line-height: 1.8;
+            background: #fdfdfd;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .plant-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>热带季风气候城市绿地常用植物</h1>
+    <p>Tropical Monsoon Climate Urban Green Space Common Plants</p>
+</header>
+
+<div class="container">
+    <div id="error-msg"></div>
+    <div id="loading">
+        <i class="fas fa-spinner fa-spin"></i> 正在加载植物数据...
+    </div>
+    <div id="plant-list" class="plant-grid">
+        <!-- 植物卡片将通过 JS 插入这里 -->
+    </div>
+</div>
+
+<!-- 详情模态框 -->
+<div id="detail-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">
+                <h2 id="modal-name">植物名称</h2>
+                <span id="modal-scientific">Scientific Name</span>
+            </div>
+            <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="modal-image-container" class="detail-image-container">
+                <img id="modal-image" src="" alt="植物图片" class="detail-image">
+            </div>
+            
+            <div id="modal-details">
+                <!-- 详细信息将通过 JS 插入 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 配置项
+    const JSON_FILE_NAME = '热带季风气候城市绿地常用植物-网页展示.json';
+    // ✅ 已修改：将 'tropical/' 改为 'Tropical/' 以匹配您的文件夹名称
+    const IMAGE_FOLDER = 'Tropical/'; 
+
+    // 字段映射 (根据 JSON 结构调整，使其更易读)
+    // JSON 中的键名 -> 显示标签
+    const FIELD_MAP = {
+        'Unnamed: 1': '植物种',
+        'Unnamed: 3': '学名',
+        'Unnamed: 4': '别名',
+        'Unnamed: 5': '分类系统',
+        'Unnamed: 6': '分布',
+        'Unnamed: 7': '形态特征',
+        'Unnamed: 8': '特性及价值',
+        'Unnamed: 9': '适宜生境'
+    };
+
+    let plantData = [];
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+        loadPlantData();
+    });
+
+    // 加载数据
+    async function loadPlantData() {
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error-msg');
+        const listEl = document.getElementById('plant-list');
+
+        try {
+            // 尝试 fetch JSON 文件
+            const response = await fetch(JSON_FILE_NAME);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const jsonData = await response.json();
+            
+            // 解析数据结构 (假设数据在 Sheet1 数组中，跳过第一行表头)
+            if (jsonData && jsonData.Sheet1 && Array.isArray(jsonData.Sheet1)) {
+                // 过滤掉第一行（表头行，其植物种通常是 "植物种" 字符串而不是具体名字）
+                plantData = jsonData.Sheet1.filter(item => item['Unnamed: 1'] && item['Unnamed: 1'] !== '植物种');
+                
+                if (plantData.length === 0) {
+                    throw new Error("数据文件中未找到有效的植物记录。");
+                }
+
+                renderPlantList(plantData);
+                loadingEl.style.display = 'none';
+            } else {
+                throw new Error("JSON 数据格式不正确，未找到 'Sheet1' 数组。");
+            }
+
+        } catch (error) {
+            console.error('加载失败:', error);
+            loadingEl.style.display = 'none';
+            errorEl.style.display = 'block';
+            errorEl.innerHTML = `
+                <strong><i class="fas fa-exclamation-triangle"></i> 数据加载失败</strong><br>
+                原因：${error.message}<br><br>
+                <small>提示：请确保 HTML 文件和 JSON 文件在同一目录下，并且通过本地服务器 (如 http://localhost) 运行，而不是直接双击打开 HTML 文件。</small>
+            `;
+        }
+    }
+
+    // 渲染植物列表
+    function renderPlantList(data) {
+        const listEl = document.getElementById('plant-list');
+        listEl.innerHTML = '';
+
+        data.forEach((plant, index) => {
+            const name = plant['Unnamed: 1'] || '未知植物';
+            const scientificName = plant['Unnamed: 3'] || '';
+            const imagePath = plant['Unnamed: 2'];
+            
+            // 构建完整图片路径
+            const fullImagePath = imagePath ? `${IMAGE_FOLDER}${imagePath}` : null;
+
+            const card = document.createElement('div');
+            card.className = 'plant-card';
+            
+            // 检查图片是否存在 (通过创建一个 Image 对象预加载，如果失败则显示占位符)
+            // 为了简化首屏渲染，我们先假设存在，并在 img 标签的 onerror 事件中处理
+            const imageHtml = imagePath 
+                ? `<div class="card-image-container">
+                     <img src="${fullImagePath}" alt="${name}" class="card-image" onerror="this.parentElement.innerHTML='<div class=\'no-image-placeholder\'><i class=\'fas fa-image\'></i></div>'">
+                   </div>`
+                : `<div class="card-image-container">
+                     <div class="no-image-placeholder"><i class="fas fa-leaf"></i></div>
+                   </div>`;
+
+            card.innerHTML = `
+                ${imageHtml}
+                <div class="card-content">
+                    <h3 class="plant-name">${name}</h3>
+                    <p class="plant-scientific-name">${scientificName}</p>
+                    <button class="btn-detail" onclick="showDetail(${index})">
+                        <i class="fas fa-info-circle"></i> 查看详情
+                    </button>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    // 显示详情模态框
+    window.showDetail = function(index) {
+        const plant = plantData[index];
+        if (!plant) return;
+
+        const modal = document.getElementById('detail-modal');
+        const modalName = document.getElementById('modal-name');
+        const modalSci = document.getElementById('modal-scientific');
+        const modalImgContainer = document.getElementById('modal-image-container');
+        const modalImg = document.getElementById('modal-image');
+        const modalDetails = document.getElementById('modal-details');
+
+        // 填充基本信息
+        modalName.textContent = plant['Unnamed: 1'] || '未知植物';
+        modalSci.textContent = plant['Unnamed: 3'] || '';
+
+        // 处理图片
+        const imagePath = plant['Unnamed: 2'];
+        if (imagePath) {
+            const fullImagePath = `${IMAGE_FOLDER}${imagePath}`;
+            modalImg.src = fullImagePath;
+            modalImgContainer.style.display = 'block';
+            // 再次处理加载失败
+            modalImg.onerror = function() {
+                modalImgContainer.style.display = 'none';
+            };
+        } else {
+            modalImgContainer.style.display = 'none';
+        }
+
+        // 填充详细信息
+        let detailsHtml = '';
+        for (const [key, label] of Object.entries(FIELD_MAP)) {
+            // 跳过名称和学名，因为已经在头部显示了，除非想重复显示
+            if (key === 'Unnamed: 1' || key === 'Unnamed: 3') continue;
+
+            const value = plant[key];
+            if (value && value !== '/' && value !== '') {
+                detailsHtml += `
+                    <div class="info-section">
+                        <span class="info-label">${label}</span>
+                        <div class="info-value">${value}</div>
+                    </div>
+                `;
+            }
+        }
+        modalDetails.innerHTML = detailsHtml;
+
+        // 显示模态框
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden'; // 禁止背景滚动
+    };
+
+    // 关闭模态框
+    window.closeModal = function() {
+        const modal = document.getElementById('detail-modal');
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto'; // 恢复背景滚动
+        
+        // 清空图片源以防闪烁
+        setTimeout(() => {
+            document.getElementById('modal-image').src = '';
+        }, 300);
+    };
+
+    // 点击遮罩层关闭
+    document.getElementById('detail-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // ESC 键关闭
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+</script>
+
+</body>
+</html>
